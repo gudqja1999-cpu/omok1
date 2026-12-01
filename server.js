@@ -8,7 +8,15 @@ const crypto = require("crypto");
 const PORT = process.env.PORT || 3000;
 const SIZE = 15;
 const ROOM_TTL_MS = 30 * 60 * 1000; // 아무도 없는 방은 30분 뒤 삭제
-const INDEX_HTML = fs.readFileSync(path.join(__dirname, "public", "index.html"));
+// index.html은 public 폴더 안이나 server.js와 같은 위치, 어디에 있어도 됩니다
+const INDEX_PATH = [path.join(__dirname, "public", "index.html"), path.join(__dirname, "index.html")].find(
+  (p) => fs.existsSync(p)
+);
+if (!INDEX_PATH) {
+  console.error("index.html 파일을 찾을 수 없어요. server.js와 같은 위치에 index.html을 올려주세요.");
+  process.exit(1);
+}
+const INDEX_HTML = fs.readFileSync(INDEX_PATH);
 
 /** rooms: code -> room */
 const rooms = new Map();
